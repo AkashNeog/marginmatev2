@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isMember(restaurantId) {
+      return signedIn() && exists(/databases/$(database)/documents/restaurants/$(restaurantId)/members/$(request.auth.uid));
+    }
+    function isOwner(restaurantId) {
+      return isMember(restaurantId) && get(/databases/$(database)/documents/restaurants/$(restaurantId)/members/$(request.auth.uid)).data.role == 'owner';
+    }
+
+    match /users/{uid} {
+      allow read, create, update: if signedIn() && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    match /restaurants/{restaurantId} {
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow read: if isMember(restaurantId);
+      allow update: if isOwner(restaurantId);
+      allow delete: if false;
+
+      match /members/{memberUid} {
+        allow read: if isMember(restaurantId);
+        // A new owner may create their own membership during workspace setup.
+        allow create: if signedIn() && request.auth.uid == memberUid
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.role == 'owner'
+          && get(/databases/$(database)/documents/restaurants/$(restaurantId)).data.ownerUid == request.auth.uid;
+        allow update, delete: if isOwner(restaurantId) && memberUid != request.auth.uid;
+      }
+
+      match /orders/{orderId} {
+        allow read: if isMember(restaurantId);
+        allow create: if isMember(restaurantId)
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.orderValue is number
+          && request.resource.data.orderValue > 0;
+        allow update: if isMember(restaurantId)
+          && resource.data.createdBy == request.auth.uid
+          && request.resource.data.createdBy == request.auth.uid;
+        allow delete: if isMember(restaurantId) && resource.data.createdBy == request.auth.uid;
+      }
+    }
+  }
+}

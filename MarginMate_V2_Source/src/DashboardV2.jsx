@@ -77,6 +77,43 @@ function LineChart({ orders }) {
   )
 }
 
+function ExpenseDonut({ costs }) {
+  const palette = ['#6078e8', '#19a47a', '#e5a13a', '#8b6bd6', '#94a3b8']
+  const total = costs.reduce((sum, cost) => sum + Math.max(0, Number(cost.value) || 0), 0)
+  let cursor = 0
+  const segments = costs.map((cost, index) => {
+    const value = Math.max(0, Number(cost.value) || 0)
+    const start = cursor
+    cursor += total > 0 ? value / total * 100 : 0
+    return { ...cost, color: palette[index % palette.length], start, end: cursor, share: total > 0 ? value / total * 100 : 0 }
+  }).filter(segment => segment.value > 0)
+
+  if (!total) {
+    return <div className="v2-empty">Recorded expense data will appear here after you import or save orders.</div>
+  }
+
+  const gradient = segments.map(segment => `${segment.color} ${segment.start}% ${segment.end}%`).join(', ')
+
+  return (
+    <div className="expense-donut-layout">
+      <div className="expense-donut" style={{ background: `conic-gradient(${gradient})` }} role="img" aria-label={`Expense distribution totalling ${money(total)}`}>
+        <div className="expense-donut-hole">
+          <span>Total recorded costs</span>
+          <strong>{money(total)}</strong>
+        </div>
+      </div>
+      <div className="expense-donut-legend">
+        {segments.map(segment => (
+          <div className="expense-legend-row" key={segment.name}>
+            <span className="expense-legend-label"><i style={{ background: segment.color }} />{segment.name}</span>
+            <span className="expense-legend-value">{segment.share.toFixed(1)}% <small>{money(segment.value)}</small></span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function InsightCard({ insight }) {
   return (
     <article className={`business-insight ${insight.type}`}>
@@ -288,15 +325,8 @@ export default function DashboardV2({ orders = [], period, setPeriod, onAdd, onI
         </div>
         <div className="panel">
           <div className="panel-heading"><div><h3>Recorded expense mix</h3><p>Costs captured in imported and manual orders</p></div></div>
-          <div className="cost-bars">
-            {costs.map(cost => (
-              <div className="cost-row" key={cost.name}>
-                <div><span>{cost.name}</span><strong>{money(cost.value)}</strong></div>
-                <div className="cost-track"><i style={{ width: `${cost.value / maxCost * 100}%` }} /></div>
-              </div>
-            ))}
-          </div>
-          <p className="v2-muted">Expense mix is only as complete as the costs entered or imported.</p>
+          <ExpenseDonut costs={costs} />
+          <p className="v2-muted">Percentages show each recorded cost category as a share of the expenses captured in MarginMate. Missing costs are not included.</p>
         </div>
       </div>
 

@@ -435,3 +435,94 @@ footer{font-size:9px;color:#9da7b5;padding:20px 2px 0;display:flex;justify-conte
   .business-insights-grid { grid-template-columns: 1fr; }
   .business-insights-section { padding: 14px; }
 }
+
+
+/* MarginMate V2.2 — Expense distribution donut chart */
+.expense-donut-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  min-width: 0;
+  padding: 8px 0 12px;
+}
+.expense-donut {
+  width: 184px;
+  height: 184px;
+  flex: 0 0 184px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.expense-donut-hole {
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px;
+}
+.expense-donut-hole span {
+  color: #8994a5;
+  font-size: 9px;
+  line-height: 1.4;
+}
+.expense-donut-hole strong {
+  color: #263349;
+  font: 800 17px Manrope, sans-serif;
+  margin-top: 4px;
+}
+.expense-donut-legend {
+  display: grid;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+.expense-legend-row, .expense-legend-label {
+  display: flex;
+  align-items: center;
+}
+.expense-legend-row {
+  justify-content: space-between;
+  gap: 10px;
+  color: #536074;
+  font-size: 10px;
+}
+.expense-legend-label {
+  gap: 7px;
+  min-width: 0;
+}
+.expense-legend-label i {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 3px;
+}
+.expense-legend-value {
+  text-align: right;
+  white-space: nowrap;
+  color: #263349;
+  font-weight: 700;
+}
+.expense-legend-value small {
+  display: block;
+  margin-top: 3px;
+  color: #8994a5;
+  font-size: 9px;
+  font-weight: 500;
+}
+@media (max-width: 1100px) {
+  .expense-donut-layout { gap: 15px; }
+  .expense-donut { width: 155px; height: 155px; flex-basis: 155px; }
+  .expense-donut-hole { width: 100px; height: 100px; }
+}
+@media (max-width: 640px) {
+  .expense-donut-layout { flex-direction: column; align-items: stretch; }
+  .expense-donut { align-self: center; }
+  .expense-donut-legend { width: 100%; }
+}
+
